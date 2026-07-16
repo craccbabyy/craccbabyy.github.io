@@ -18,12 +18,12 @@ class HTMLNode:
         if self.props == None or self.props == {}:
             return ""
         else:
-            stringy = ""
-            # stringy = " ".join([f'{k}="{v}"' for k, v in self.props.items()])
+            prop_str = ""
+            # this_doesnt_work_here = " ".join([f'{k}="{v}"' for k, v in self.props.items()])
             for k, v in self.props.items():
                 formatted = f' {k}="{v}"'
-                stringy += formatted
-        return stringy
+                prop_str += formatted
+        return prop_str
 
 ## CHILD CLASS
 class LeafNode(HTMLNode):
@@ -44,3 +44,29 @@ class LeafNode(HTMLNode):
             props_string = self.props_to_html()
             return f"<{self.tag}{props_string}>{self.value}</{self.tag}>"
         
+class ParentNode(HTMLNode):
+    def __init__(self, tag: str, children: list, props: Optional[dict] = None):
+        super().__init__(tag, None, children, props)
+    
+    def to_html(self):
+        if self.tag == None:
+            raise ValueError("must have a tag")
+        if self.children == None:
+            raise ValueError("children are not optional!")
+
+        ## build a string representing the tag of the node AND its children 
+        r_string = ""
+        
+        ## OPENING TAG
+        props_string = self.props_to_html()
+        r_string += f"<{self.tag}{props_string}>"
+        
+        # iterate over all children and call to_html() on each (recursive call)
+        for child in self.children:
+            r_string += child.to_html()
+        
+        ## CLOSING TAG
+        r_string += f"</{self.tag}>"
+        
+        return r_string
+    

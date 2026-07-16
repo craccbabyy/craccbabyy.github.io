@@ -1,9 +1,31 @@
 #!/usr/bin/env python3
 
 import unittest
-from htmlnode import HTMLNode, LeafNode 
+from htmlnode import HTMLNode, LeafNode, ParentNode 
 
 class TestHTMLNode(unittest.TestCase):
+    
+    ## NEWEST TESTS ARE PLACED AT THE TOP!
+    
+    ## Try addressing point 1 first, then run your tests. What happens when you test a ParentNode that has props, 
+    # like ParentNode("div", [child], {"class": "container"})
+    
+    
+    ## BOOTS TESTS FOR PARENT/LEAFNODE 
+    def test_to_html_with_children(self):
+        child_node = LeafNode("span", "child")
+        parent_node = ParentNode("div", [child_node])
+        self.assertEqual(parent_node.to_html(), "<div><span>child</span></div>")
+
+    def test_to_html_with_grandchildren(self):
+        grandchild_node = LeafNode("b", "grandchild")
+        child_node = ParentNode("span", [grandchild_node])
+        parent_node = ParentNode("div", [child_node])
+        self.assertEqual(
+            parent_node.to_html(),
+            "<div><span><b>grandchild</b></span></div>",
+        )
+    
     def test_props(self):
         node = LeafNode("p", "Hello, world!")
         self.assertEqual(node.to_html(), "<p>Hello, world!</p>")
