@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 
 import unittest
-from htmlnode import HTMLNode 
+from htmlnode import HTMLNode, LeafNode 
 
 class TestHTMLNode(unittest.TestCase):
+    def test_props(self):
+        node = LeafNode("p", "Hello, world!")
+        self.assertEqual(node.to_html(), "<p>Hello, world!</p>")
+        dicty = {}
+        dicty["href"] = "https://www.github.fake"
+        node2 = LeafNode("a", "shitty link!", dicty)
+        stringy = '<a href="https://www.github.fake">shitty link!</a>'
+        self.assertEqual(node2.to_html(), stringy)
+        
     def test_eq(self):
         node = HTMLNode(tag="")
         node2 = HTMLNode(tag=None, value=None, children=None, props=None)
