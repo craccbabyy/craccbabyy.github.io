@@ -27,7 +27,7 @@ class HTMLNode:
 
 ## CHILD CLASS
 class LeafNode(HTMLNode):
-    def __init__(self, tag: str, value: str, props: Optional[dict] = None):
+    def __init__(self, tag: str | None, value: str, props: Optional[dict] = None):
         super().__init__(tag, value, None, props)
     
     def __repr__(self):  # useful for debugging
