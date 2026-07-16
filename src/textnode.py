@@ -3,12 +3,12 @@ from enum import Enum
 from typing import Optional
 
 class TextType(Enum):
-	PLAIN_TEXT = "plain"		# regular text 
-	BOLD_TEXT = "bold"			# **Bold text**
-	ITALIC_TEXT = "italic"		# _Italic text_
-	CODE_TEXT = "code"			# `Code text`
-	LINK_TEXT = "links"			# [anchor text](url)	- link format
-	IMAGES_TEXT = "images"		# ![alt text](url) 		- images format
+	PLAIN = "plain"		# regular text 
+	BOLD = "bold"			# **Bold text**
+	ITALIC = "italic"		# _Italic text_
+	CODE = "code"			# `Code text`
+	LINK = "links"			# [anchor text](url)	- link format
+	IMAGE = "images"		# ![alt text](url) 		- images format
 
 class TextNode:
     def __init__(self, text: str, text_type: TextType, url: Optional[str] = None) -> None:
