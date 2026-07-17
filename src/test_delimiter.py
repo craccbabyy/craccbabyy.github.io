@@ -6,26 +6,66 @@ For invalid Markdown cases, use assertRaises instead:
     with self.assertRaises(Exception):
         split_nodes_delimiter([node], "`", TextType.CODE)
 '''
-# still missing links split 
+class splitter_testing(unittest.TestCase):
+    
+    ## tester of the tests:
+    def test_sanity(self):              ### sanity checker
+        self.assertNotEqual(1, 2)           ### SIMPLY TOGGLE THE "assertNotEqual" TO "assertEqual" to invoke an error
+    
+    # still missing links split test (only tested images split after that step)
+    
+    def test_partial_split(self):
+        text = "This is **text** with a bold"
+        nodes_list = [TextNode(text, TextType.TEXT)]
+        #print(nodes_list)
+        
+        nodes_list2 = split_nodes_delimiter(nodes_list, "**", TextType.BOLD)
+        #print(nodes_list2)
 
-# func split md
-def test_split_images(self):
-    node = TextNode(
-        "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
-        TextType.TEXT,
-    )
-    new_nodes = split_nodes_image([node])
-    self.assertListEqual(
-        [
-            TextNode("This is text with an ", TextType.TEXT),
-            TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
-            TextNode(" and another ", TextType.TEXT),
-            TextNode(
-                "second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"
-            ),
-        ],
-        new_nodes,
-    )
+        checker1 = TextNode("This is ", TextType.TEXT)
+        checker2 = TextNode("text", TextType.BOLD)
+        checker3 = TextNode(" with a bold", TextType.TEXT)
+        node_checker_list = [checker1, checker2, checker3]
+        
+        self.assertEqual(nodes_list2, node_checker_list)
+
+    ## test the new "full splitter" - text_to_textnodes ->
+    def test_split_multiple(self):
+        text = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+        correct_output = [
+            TextNode("This is ", TextType.TEXT),
+            TextNode("text", TextType.BOLD),
+            TextNode(" with an ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" word and a ", TextType.TEXT),
+            TextNode("code block", TextType.CODE),
+            TextNode(" and an ", TextType.TEXT),
+            TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+            TextNode(" and a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, "https://boot.dev"),
+        ]
+        test_output = text_to_textnodes(text)
+        # self.assertNotEqual(test_output, correct_output)
+        self.assertEqual(test_output, correct_output)
+
+    # func split md
+    def test_split_images(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode(
+                    "second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"
+                ),
+            ],
+            new_nodes,
+        )
 
 
 # function : split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: TextType) -> list[TextNode]
@@ -81,3 +121,5 @@ class TestDelimiter(unittest.TestCase):
         ** for TextType.BOLD
         _ for TextType.ITALIC
         '''
+if __name__ == "__main__":
+    unittest.main()

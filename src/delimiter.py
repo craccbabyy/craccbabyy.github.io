@@ -44,8 +44,8 @@ def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
         inner_list = []
         pooples = extract_markdown_images(current.text) # returns a list of tuples - 
         if len(pooples) == 0:
-            newNode = TextNode(current.text, TextType.TEXT)
-            inner_list.append(newNode)
+            newNode = TextNode(current.text, current.text_type)
+            split_imgs.append(newNode)
             continue
         excerpt = current.text
         last: str = ""
@@ -72,11 +72,15 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
         current = old_nodes[i]
         if current.text == "" or current.text == None:
             continue
+        if current.text_type != TextType.TEXT:
+            split_links.append(current)
+            continue
         inner_list = []
         pooples = extract_markdown_links(current.text) # returns a list of tuples - 
         if len(pooples) == 0:
-            newNode = TextNode(current.text, TextType.TEXT)
-            inner_list.append(newNode)
+            newNode = TextNode(current.text, current.text_type)
+            #inner_list.append(newNode)
+            split_links.append(newNode)
             continue
         excerpt = current.text
         last: str = ""
@@ -96,3 +100,19 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
             inner_list.append(lastNode)
         split_links.extend(inner_list)
     return split_links
+
+def text_to_textnodes(text: str) -> list[TextNode]:
+    init_node = TextNode(text, TextType.TEXT)
+    nodes_list = [init_node]
+    if text == "":
+        return []
+
+    nodes_list = split_nodes_delimiter(nodes_list, delimiter="**", text_type=TextType.BOLD)
+    nodes_list = split_nodes_delimiter(nodes_list, delimiter="_", text_type=TextType.ITALIC)
+    nodes_list = split_nodes_delimiter(nodes_list, delimiter="`", text_type=TextType.CODE)
+    nodes_list = split_nodes_image(nodes_list)
+    nodes_list = split_nodes_link(nodes_list)
+    
+    return nodes_list
+    
+    
