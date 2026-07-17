@@ -115,4 +115,16 @@ def text_to_textnodes(text: str) -> list[TextNode]:
     
     return nodes_list
     
+# takes a full document as input and returns a list of "block" strings
+def markdown_to_blocks(document: str) -> list[str]:
+    blocks = []
+    raw_chunks = document.split("\n\n") # split document on double newline (blank line)
     
+    for chunk in raw_chunks:
+        block = chunk.strip()
+        if block:
+            blocks.append(block)
+    # Split, clean, and filter in a single line
+    # blocks = [block.strip() for block in document.split("\n\n") if block.strip()]
+    
+    return blocks

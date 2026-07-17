@@ -6,7 +6,28 @@ For invalid Markdown cases, use assertRaises instead:
     with self.assertRaises(Exception):
         split_nodes_delimiter([node], "`", TextType.CODE)
 '''
-class splitter_testing(unittest.TestCase):
+
+class Test_md_to_block(unittest.TestCase):
+    def test_markdown_to_blocks(self):
+        md = """
+This is **bolded** paragraph
+
+This is another paragraph with _italic_ text and `code` here
+This is the same paragraph on a new line
+
+- This is a list
+- with items
+"""
+        blocks = markdown_to_blocks(md)
+        self.assertEqual(
+            blocks,
+            [
+                "This is **bolded** paragraph",
+                "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
+                "- This is a list\n- with items",
+            ],
+        )
+class Test_Splitter(unittest.TestCase):
     
     ## tester of the tests:
     def test_sanity(self):              ### sanity checker
@@ -70,7 +91,7 @@ class splitter_testing(unittest.TestCase):
 
 # function : split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: TextType) -> list[TextNode]
 
-class TestDelimiter(unittest.TestCase):
+class Test_Delimiter(unittest.TestCase):
     def test_error_one(self):
         nodeBroken = TextNode("bad jokes `are `not` funny", TextType.TEXT)
         input_list = [nodeBroken]
