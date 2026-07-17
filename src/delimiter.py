@@ -2,6 +2,7 @@
 ##
 ## nested inline elements are not supported! (for now)
 from textnode import * 
+from extractor import *
 
 def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: TextType) -> list[TextNode]:
     output_list = []
@@ -32,3 +33,66 @@ def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: 
         
         output_list.extend(chunk_list)
     return output_list
+
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    #  "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)"
+    split_imgs = []
+    for i in range(len(old_nodes)):
+        current = old_nodes[i]
+        if current.text == "" or current.text == None:
+            continue
+        inner_list = []
+        pooples = extract_markdown_images(current.text) # returns a list of tuples - 
+        if len(pooples) == 0:
+            newNode = TextNode(current.text, TextType.TEXT)
+            inner_list.append(newNode)
+            continue
+        excerpt = current.text
+        last: str = ""
+        for j in range(len(pooples)):    # do we even need an inner loop? YES!
+            img_alt, img_link = pooples[j]
+            new_delim = f"![{img_alt}]({img_link})"
+            first, rest = excerpt.split(new_delim, maxsplit=1)
+            if first != "":
+                nodeOne = TextNode(first, TextType.TEXT)
+                inner_list.append(nodeOne)
+            nodeTwo = TextNode(img_alt, TextType.IMAGE, img_link)
+            inner_list.append(nodeTwo)
+            excerpt = rest
+            last = rest
+        if last != "":
+            lastNode = TextNode(last, TextType.TEXT)
+            inner_list.append(lastNode)
+        split_imgs.extend(inner_list)
+    return split_imgs
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    split_links = []
+    for i in range(len(old_nodes)):
+        current = old_nodes[i]
+        if current.text == "" or current.text == None:
+            continue
+        inner_list = []
+        pooples = extract_markdown_links(current.text) # returns a list of tuples - 
+        if len(pooples) == 0:
+            newNode = TextNode(current.text, TextType.TEXT)
+            inner_list.append(newNode)
+            continue
+        excerpt = current.text
+        last: str = ""
+        for j in range(len(pooples)):  
+            link_text, link_url = pooples[j]
+            new_delim = f"[{link_text}]({link_url})"
+            first, rest = excerpt.split(new_delim, maxsplit=1)
+            if first != "":
+                nodeOne = TextNode(first, TextType.TEXT)
+                inner_list.append(nodeOne)
+            nodeTwo = TextNode(link_text, TextType.LINK, link_url)
+            inner_list.append(nodeTwo)
+            excerpt = rest
+            last = rest
+        if last != "":
+            lastNode = TextNode(last, TextType.TEXT)
+            inner_list.append(lastNode)
+        split_links.extend(inner_list)
+    return split_links

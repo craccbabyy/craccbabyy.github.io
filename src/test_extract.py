@@ -1,6 +1,8 @@
 import unittest
 from extractor import *
 
+# still missing the link extractor test
+
 class TestExtractor(unittest.TestCase):
     def test_extract_markdown_images(self):
         matches = extract_markdown_images(
