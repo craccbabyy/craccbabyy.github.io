@@ -4,6 +4,7 @@
 from textnode import * 
 from extractor import *
 
+
 def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: TextType) -> list[TextNode]:
     output_list = []
     for i in range(len(old_nodes)):
@@ -114,17 +115,5 @@ def text_to_textnodes(text: str) -> list[TextNode]:
     nodes_list = split_nodes_link(nodes_list)
     
     return nodes_list
-    
-# takes a full document as input and returns a list of "block" strings
-def markdown_to_blocks(document: str) -> list[str]:
-    blocks = []
-    raw_chunks = document.split("\n\n") # split document on double newline (blank line)
-    
-    for chunk in raw_chunks:
-        block = chunk.strip()
-        if block:
-            blocks.append(block)
-    # Split, clean, and filter in a single line
-    # blocks = [block.strip() for block in document.split("\n\n") if block.strip()]
-    
-    return blocks
+
+

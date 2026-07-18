@@ -1,5 +1,6 @@
 import unittest
 from delimiter import *
+from blocks import markdown_to_blocks
 '''
 For invalid Markdown cases, use assertRaises instead:
 

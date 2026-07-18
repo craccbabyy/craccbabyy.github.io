@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 from enum import Enum
-import re
+from htmlnode import *
+from delimiter import *
+from textnode import *
 
 class BlockType(Enum):
     P = "paragraph"
@@ -47,3 +49,89 @@ def block_to_block_type(block) -> BlockType: # read block and return it's TYPE
         
     ## OTHERWISE : it qualifies as a PARAGRAPH
     return BlockType.P 
+
+# takes a full document as input and returns a list of "block" strings
+def markdown_to_blocks(document: str) -> list[str]:
+    blocks = []
+    raw_chunks = document.split("\n\n") # split document on double newline (blank line)
+    
+    for chunk in raw_chunks:
+        block = chunk.strip()
+        if block:
+            blocks.append(block)
+    # Split, clean, and filter in a single line
+    # blocks = [block.strip() for block in document.split("\n\n") if block.strip()]
+    
+    return blocks
+
+def markdown_to_html_node(markdown) -> HTMLNode: #output node will contain Child HTMLNodes- which represent the nested elements
+    blocks = markdown_to_blocks(markdown)
+    kiddos = []
+    for block in blocks:
+        match block_to_block_type(block):
+            case BlockType.P:       # HTMLNode(tag, value, children, props)  - all optional depending on type
+                cleany_p = block.replace("\n", " ")
+                newNode = ParentNode(tag="p", children=text_to_children(cleany_p))
+                
+            case BlockType.H:
+                parts = block.split(" ", maxsplit=1)
+                num = len(parts[0])
+                t: str = f"h{num}"
+                newNode = ParentNode(tag=t, children=text_to_children(parts[1]))
+                
+            case BlockType.Q: # tag = blockquote
+                p_lines = []
+                lines = block.splitlines()
+                for line in lines:
+                    clean_line = line.lstrip("> ")
+                    p_lines.append(clean_line)
+                new_block = "\n".join(p_lines)
+                newNode = ParentNode(tag="blockquote", children=text_to_children(new_block))
+                
+            case BlockType.OL:  # outer tag = ol , inner tag = li
+                p_lines = []
+                lines = block.splitlines()
+                for i, line in enumerate(lines):
+                    clean_line = line[2:].strip()
+                    p_lines.append(clean_line)
+                child_nodes = []    
+                for line in p_lines:
+                    node = ParentNode(tag="li", children=text_to_children(line))
+                    child_nodes.append(node)
+                newNode = ParentNode(tag="ol", children=child_nodes)
+            
+            case BlockType.UL:  # outer tag = ul , inner tag = li
+                p_lines = []
+                lines = block.splitlines()
+                for i, line in enumerate(lines):
+                    clean_line = line[1:].strip()
+                    p_lines.append(clean_line)
+                child_nodes = []
+                for line in p_lines:
+                    node = ParentNode(tag="li", children=text_to_children(line))
+                    child_nodes.append(node)
+                newNode = ParentNode(tag="ul", children=child_nodes)
+                
+            case BlockType.C:       #tag = code, nested inside pre
+                # make a new TEXT node with the raw text and texttype.code
+                raw_text = block.removeprefix("```\n").removesuffix("```")
+                text_node = TextNode(text=raw_text, text_type=TextType.CODE)
+                newNode = ParentNode(tag="pre", children=[text_node_to_html_node(text_node)])
+                
+                # final structure = <pre><code>...</code></pre>
+                # DONT USE:     newNode = ParentNode(tag="code", children=text_to_children(block))
+        kiddos.append(newNode)
+    daddyNode = ParentNode(tag="div", children=kiddos)
+    return daddyNode
+
+## HELPER FUNC #1- takes string of text and returns a list of HTMLNodes that represent inline markdown  
+def text_to_children(text) -> list[HTMLNode]:     #using existing functions 
+    html_node_list = []
+    text_node_list = text_to_textnodes(text)
+    
+    for node in text_node_list:
+        html_node_list.append(text_node_to_html_node(node))
+    
+    return html_node_list # this is a list of all child/leaf nodes 
+
+    
