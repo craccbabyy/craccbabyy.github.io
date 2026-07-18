@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 from enum import Enum
 from htmlnode import *
 from delimiter import *
@@ -134,4 +135,41 @@ def text_to_children(text) -> list[HTMLNode]:     #using existing functions
     
     return html_node_list # this is a list of all child/leaf nodes 
 
+def extract_title(markdown: str) -> str:
+    # find single "#" representing h1 header
+    blocks = markdown_to_blocks(markdown)
+
+    for block in blocks:
+        if block.startswith("#"): # type is heading
+            parts = block.split(" ", maxsplit=1) # separate text from ###'s
+            if len(parts[0]) == 1:                                          # found the h1!
+                return parts[1]
+    # if no h1 found 
+    raise Exception("no heading1 found")
     
+def generate_page(from_path, template_path, dest_path):
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+    #read the markdown file at "from_path" and store in var
+    with open(from_path, "r") as md:
+        md_file = md.read()
+    #read the template file at "template_path" and store in var
+    with open(template_path, "r") as template:
+        tmpl_file = template.read()
+    
+    #convert markdown to HTML string - markdown_to_html_node function AND .to_html() method
+    new_html_node = markdown_to_html_node(md_file)
+    new_content = new_html_node.to_html()
+    
+    # use extract_title func to grab the title of page
+    new_title = extract_title(md_file)
+    
+    tmpl_file = tmpl_file.replace("{{ Title }}", new_title)
+    tmpl_file = tmpl_file.replace("{{ Content }}", new_content)
+
+    # make sure destination folder exists
+    dir_name = os.path.dirname(dest_path)
+    if dir_name:
+        os.makedirs(dir_name, exist_ok=True)
+    # Write the new full HTML page to a file at dest_path
+    with open(dest_path, "w") as file:
+        file.write(tmpl_file)

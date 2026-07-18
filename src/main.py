@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 from textnode import *
+from blocks import *
 import os, shutil
 
-# STATIC SITE GEN SUPPORTS THE FOLLOWING 6 TYPES OF MD BLOCKS:
-	# paragraph, heading, code, quote, unordered list, ordered list
+
+# PATHS
+dir_path_static, dir_path_public = "static", "public"
+
+content_dir = "content"
+content_file = "index.md"
+template_file = "template.html"
+dest_dir = "public"
+dest_filename = "index.html"
 
 def main():
-	# text = "this is a string of text"
-	# text_type = TextType.BOLD
-	# url = "homestarrunner.com"
-	# newTextNode = TextNode(text, text_type, url)
-	# print(f"new text node is: {newTextNode}")
-	# src, dst = "other", "public"
-	src, dst = "static", "public"
-	funk_copy(src, dst)
+	## COPY OVER THE FILES
+	funk_copy(dir_path_static, dir_path_public)
+
+	# generate a page from content/index.md / using template.html / & write to public/index.html
+	from_path = os.path.join(content_dir, content_file)
+	template_path = template_file
+	dest_path = os.path.join(dest_dir, dest_filename)
+	generate_page(from_path, template_path, dest_path)
 
 
 def funk_copy(src, dst):		# testing - src = static/, dst = public/
