@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 
-python3 src/main.py "/craccbabyy/"
+python3 src/main.py "/"
 
