@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+from pathlib import Path
 from enum import Enum
 from htmlnode import *
 from delimiter import *
@@ -118,9 +119,8 @@ def markdown_to_html_node(markdown) -> HTMLNode: #output node will contain Child
                 raw_text = block.removeprefix("```\n").removesuffix("```")
                 text_node = TextNode(text=raw_text, text_type=TextType.CODE)
                 newNode = ParentNode(tag="pre", children=[text_node_to_html_node(text_node)])
-                
                 # final structure = <pre><code>...</code></pre>
-                # DONT USE:     newNode = ParentNode(tag="code", children=text_to_children(block))
+
         kiddos.append(newNode)
     daddyNode = ParentNode(tag="div", children=kiddos)
     return daddyNode
@@ -147,7 +147,7 @@ def extract_title(markdown: str) -> str:
     # if no h1 found 
     raise Exception("no heading1 found")
     
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
     #read the markdown file at "from_path" and store in var
     with open(from_path, "r") as md:
@@ -166,6 +166,10 @@ def generate_page(from_path, template_path, dest_path):
     tmpl_file = tmpl_file.replace("{{ Title }}", new_title)
     tmpl_file = tmpl_file.replace("{{ Content }}", new_content)
 
+    # modify "href" and "src" as needed for github pages
+    tmpl_file = tmpl_file.replace('href="/', f'href="{basepath}')
+    tmpl_file = tmpl_file.replace('src="/', f'src="{basepath}')
+
     # make sure destination folder exists
     dir_name = os.path.dirname(dest_path)
     if dir_name:
@@ -173,3 +177,21 @@ def generate_page(from_path, template_path, dest_path):
     # Write the new full HTML page to a file at dest_path
     with open(dest_path, "w") as file:
         file.write(tmpl_file)
+        
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
+    files_list = os.listdir(dir_path_content)
+    for file in files_list:
+        namey = os.path.join(dir_path_content, file)
+        # if file is a markdown file
+        if os.path.isfile(namey) and namey.endswith((".md", ".MD")):
+            base_filename = Path(file)
+            new_file = base_filename.with_suffix(".html")
+            new_path = os.path.join(dest_dir_path, new_file)
+            generate_page(namey, template_path, new_path, basepath)
+
+        elif os.path.isdir(namey):
+            new_dir_path = namey
+            new_dest_path = os.path.join(dest_dir_path, file)
+            generate_pages_recursive(new_dir_path, template_path, new_dest_path, basepath)
+    
+    pass 

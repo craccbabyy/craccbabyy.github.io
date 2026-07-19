@@ -1,27 +1,25 @@
 #!/usr/bin/env python3
+import os, sys, shutil
 from textnode import *
 from blocks import *
-import os, shutil
-
 
 # PATHS
-dir_path_static, dir_path_public = "static", "public"
-
+#dest_filename = "index.html"
+#content_file = "index.md"
+dest_dir = "docs"       # changed from public
+dir_path_static, dir_path_public = "static", dest_dir
 content_dir = "content"
-content_file = "index.md"
 template_file = "template.html"
-dest_dir = "public"
-dest_filename = "index.html"
 
 def main():
-	## COPY OVER THE FILES
-	funk_copy(dir_path_static, dir_path_public)
-
-	# generate a page from content/index.md / using template.html / & write to public/index.html
-	from_path = os.path.join(content_dir, content_file)
-	template_path = template_file
-	dest_path = os.path.join(dest_dir, dest_filename)
-	generate_page(from_path, template_path, dest_path)
+    # use sys.argv to grab the first CLI argument, save it as the basepath, pass to "generate...()"
+    basepath = sys.argv[1]
+    
+    ## COPY OVER THE FILES
+    funk_copy(dir_path_static, dir_path_public)
+    dir_path_content, template_path, dest_dir_path = content_dir, template_file, dest_dir 
+    ## was:                  content_dir        ""      ""     dest_dir
+    generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath)
 
 
 def funk_copy(src, dst):		# testing - src = static/, dst = public/
